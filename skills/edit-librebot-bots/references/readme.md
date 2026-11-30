@@ -45,6 +45,11 @@ Derive requirements from `librebot preview . --json`, not from memory. Each decl
 
 Mark a connection optional only if the bot still does useful work without it, and say what is lost. Never ask users to put tokens or secrets anywhere other than Librebot's connection settings.
 
+In **What you need** and **Get started**, mention **Quickstart** as an alternative to connecting an owned account for supported personal bots only. It is not available to organization bots or for Drive, Calendar, or repositories.
+
+- **Docs and Sheets:** Mention it only if the group allows specific files and does not create files. Tell users to share each existing My Drive file with the Quickstart address shown in settings as **Editor**, with editor sharing enabled even for read-only bots, then select the files. Users must also have access through their verified sign-in email. There is no any-file mode or shared-drive support.
+- **WhatsApp actions and triggers:** Tell users to request a code in settings and send the displayed `LINK` message privately to the Quickstart number from their phone. Only their DM with that number and groups both belong to are available, subject to the bot's own policies. Replies come from the shared number; message search is unavailable and group history may predate joining. For triggers, explain that messages from the shared number can qualify, but replies from the user's own bots do not start work.
+
 Translate [selection limits](source-format.md#native-connector-selection-limits)
 into setup instructions, not YAML: for example, “In **Settings → Actions**,
 choose one Drive folder for incoming files.” The owner chooses the actual
