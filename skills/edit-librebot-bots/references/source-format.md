@@ -983,15 +983,21 @@ actions:
     kind: whatsapp
     capabilities: [read_messages, send_text, set_reaction, remove_reaction]
     context: { allow: [originating_chat] }
-    outbound: { allow: [originating_chat, triggering_sender], chatKinds: [private] }
+    outbound: { allow: [originating_chat] }
     outboundDefaults: { maxActionsPerRun: 10, rateLimit: { maxActions: 20, windowSeconds: 60 } }
 ```
 
 Repository action groups remain `kind: gitrepo` with their existing capability namespace. Mixing namespaces is rejected. Owner setup separately selects exact connection and sender-phone IDs, read context, outbound destinations, exclusions, mention and reaction restrictions, and per-run/rate limits. Reading and automated writes require independent explicit OAuth consent, off by default. Portable declarations never grant authority.
 
-Use optional `context` to restrict the owner's read scope and `outbound`
-to restrict send modes, destination kinds, or the number of allowlisted
-chats. See [selection limits](#native-connector-selection-limits).
+`context` controls which chats the bot may **read**; `outbound` independently
+controls where it may **send or react**. For the chat that started the task,
+allow only `originating_chat` in both, as shown above. For the same fixed chats,
+use `context: { allow: [selected_chats] }` and
+`outbound: { allow: [fixed_allowlist] }`, then select the same chats in setup.
+Omit the `allow` lists to leave all modes available, not to grant access.
+Use mismatched modes only for a deliberate split; for example, `selected_chats`
+with `originating_chat` reads in fixed chats but replies in the chat that started
+the task. See [selection limits](#native-connector-selection-limits).
 
 On a WhatsApp action group with at least one write capability, optional
 `outboundDefaults` suggests integer `maxActionsPerRun` (1–100), a `rateLimit`
