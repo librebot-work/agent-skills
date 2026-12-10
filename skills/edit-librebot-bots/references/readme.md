@@ -19,7 +19,7 @@ Use these sections, in this order. Omit a section only when it truly does not ap
 | `## Good for` | Concrete jobs the bot handles well. |
 | `## Not for` | Requests it does not handle, and limits users would otherwise discover by failure. |
 | `## What you need` | AI access and every connection, from the mapping below. A table works well: Connection, Why, Permissions or scopes, Required/optional. |
-| `## Get started` | Setup steps after **Use**, in settings order: **Models**, **Working directory**, **Actions**, **Triggers**. Include only steps that apply. |
+| `## Get started` | Setup steps after **Use**, in settings order: **Models**, **Execution class**, **Working directory**, **Actions**, **Triggers**. Include only steps that apply. If you recommend a class, explain which workloads need it and that owners can override it. |
 | `## Example requests` or `## When it runs` | Prompts to try for task-driven bots; for triggered bots, which events start a task and what the result is. |
 | `## What the bot changes` | Every external write: comments, reactions, branches, change requests, messages. State whether writes happen automatically from triggers or only when asked in a task. |
 

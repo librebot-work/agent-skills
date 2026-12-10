@@ -42,6 +42,7 @@ The only top-level keys are:
 | Key | Meaning |
 | --- | --- |
 | `formatVersion` | Required; integer `1` |
+| `recommendedExecutionClass` | Optional setup recommendation: `light` (20 minutes), `standard` (60 minutes), or `heavy-duty` (2 hours). Defaults to Standard in setup when omitted. It does not set an instance's class; owners may override it, and existing instances keep their selection. |
 | `description` | Required non-empty description |
 | `upgradeSummary` | Optional release note for the next publish: one trimmed line of plain text, 1–280 Unicode code points |
 | `upgradePriority` | Optional highlight for the note: `action` or `notable`; requires `upgradeSummary` |

@@ -42,6 +42,8 @@ The source parser and validator do not execute bot prompts, shell commands from 
 
 ## Exact schema references
 
+Use a platform-matched schema that recognizes `recommendedExecutionClass` before adding that field. It is a recommendation for setup, not an instance configuration key.
+
 These are the schemas shipped with the npm package, not a generic agent or MCP schema:
 
 - The package contains `schema/v1/bot-yaml-schema.json`.
