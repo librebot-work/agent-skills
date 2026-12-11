@@ -30,6 +30,7 @@ Node.js 24 or newer is required. Custom model roles need tools `0.4.6` or newer;
 
 Use `librebot-tools` 0.5.0 or newer for the platform-managed name contract; older versions require a `name` field that the current source format rejects.
 Use `librebot-tools` 0.5.4 or newer for native connector selection limits.
+On platforms that support checkout refresh, use `librebot-tools` 0.5.8 or newer. This is a normal-task permission, not a decider read or a format upgrade; wait for both the platform and its source validator before opting in.
 
 ## 2. Edit the right surface
 
