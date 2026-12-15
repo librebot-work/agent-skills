@@ -51,7 +51,7 @@ The only top-level keys are:
 | `workspace` | Optional flat checkout slots: `key`, optional `label`, `path` |
 | `triggers` | Optional portable `kind: gitrepo`, `kind: whatsapp`, or `kind: cron` trigger definitions |
 | `completionJudge` | Optional task-completion judge: `instructions` and optional declared `modelRole` |
-| `actions` | Optional keyed capability groups: `gitrepo`, `whatsapp`, `google_docs`, `google_sheets`, `google_calendar`, or `google_drive` |
+| `actions` | Optional keyed capability groups: `gitrepo`, `messaging`, `whatsapp`, `google_docs`, `google_sheets`, `google_calendar`, or `google_drive` |
 | `connectors` | Optional remote MCP capability/resource requirements |
 | `knowledgeSources` | Optional structured external knowledge references |
 
@@ -303,6 +303,7 @@ actions:
 | `actions[]`, `google_calendar` | `calendars` | `maxCalendars`: cap 100, required inside `calendars` |
 | `actions[]`, `whatsapp` with `read_messages` | `context` | `allow`: `originating_chat`, `selected_chats`; `maxChats`: cap 100 |
 | `actions[]`, `whatsapp` with any capability other than `read_messages` | `outbound` | `allow`: `originating_chat`, `triggering_sender`, `fixed_allowlist`; `chatKinds`: `private`, `group`; `maxChats`: cap 100 |
+| `actions[]`, `messaging` | `context`, `outbound` | Same as WhatsApp actions; `outbound.chatKinds` also supports `mpim`, `private_channel` and `public_channel` |
 | `triggers[]`, `whatsapp` | `audience` | `allow`: `anyone`, `specific`; `chatTypes`: `private`, `group`; `maxChats`: cap 100 |
 | `triggers[]`, `whatsapp` | `context` | `allow`: `originating_chat`, `selected_chats`; `maxChats`: cap 100 |
 
@@ -795,8 +796,7 @@ bound checkout matching the action target. Other capabilities need no checkout.
 Native `repo_*` tools require `action: issues`; never pass `mountId`, provider,
 or freeform repository selectors. `repo_react_issue` requires `react_issue`.
 Provider-specific `githubActions`/`gitlabActions`, old provider kinds, IDs,
-repository pins, and the obsolete `kind: messaging` are rejected. WhatsApp
-actions use `kind: whatsapp` as documented below.
+and repository pins are rejected.
 
 `repo_read_change_request` accepts sections `details`, `files`, `feedback`,
 `commits`, `comments`, `discussions`, `approvals`, and `checks`.
@@ -976,6 +976,35 @@ This is an example dependency, not a default requirement. Only add a dependency 
 ## Important limits
 
 The tool checks additional constraints and cross-file references. In this version: model roles 1–8 including `default` (built-ins `default`, `smol`, `slow`, `plan` plus safe custom IDs; reserved OMP and object-key names rejected); workspace mounts at most 10; triggers 20; connectors 50; knowledge entries 100; skills 100. A knowledge file may be at most 10 MiB; text inlining is limited to 100,000 bytes; each skill entrypoint is non-empty and at most 50,000 bytes; each skill supporting file is at most 1 MiB. The parsed draft also has a total size limit. Do not work around limits by splitting declarations or omitting intended files from validation.
+
+## Portable messaging actions
+
+Use this declaration to let an installer choose WhatsApp or Slack via Codex.
+Request only the capabilities needed by the workflow.
+
+```yaml
+actions:
+  - key: team
+    kind: messaging
+    capabilities: [read_messages, send_text, add_reaction, remove_reaction]
+    context: { allow: [selected_chats] }
+    outbound: { allow: [fixed_allowlist], chatKinds: [private, group] }
+```
+
+`private` means a DM; `group` covers WhatsApp groups and Slack group DMs
+and channels. To narrow Slack writes, use `mpim`, `private_channel` or
+`public_channel` instead of `group`. Slack requires explicit chat selections
+for reads and a fixed allowlist for writes. No Slack event triggers or
+background polling. Use a manual task or another supported trigger.
+
+In instructions, use `messaging_describe_policy` to find authorized chat IDs,
+not names guessed from message text. Pass the action key to `messaging_history`,
+`messaging_search`, `messaging_get_message`, `messaging_get_media`,
+`messaging_send_text`, `messaging_add_reaction` or `messaging_remove_reaction`.
+Use Slack `threadId` for a thread and `replyToMessageId` for a quoted WhatsApp
+reply. Slack reactions use emoji names, including on removal. Keep one
+`intentId` per write. Check `messaging_get_operation` after an uncertain result;
+never resend with another ID to force a retry.
 
 ## WhatsApp action declarations
 
