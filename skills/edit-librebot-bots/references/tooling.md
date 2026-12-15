@@ -78,6 +78,9 @@ is for policy visibility, not administrator bypass. Native GitLab merging needs
 a token with `api` scope and Developer access, or Maintainer where branch
 protection allows only Maintainers to merge. Validation/preview cannot
 prove live CI, review, conversation, or branch-policy eligibility.
+Native approval is a separate, explicit GitLab-only task capability:
+[`approve_change_request`](source-format.md#native-gitlab-review). It uses the
+bound GitLab API token, not a checkout or MCP server.
 
 ## Diagnosing trigger-decider access
 

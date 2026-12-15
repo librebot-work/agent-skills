@@ -262,7 +262,7 @@ drive delegation and do not automatically replace the main agent's model.
       deciderActions: []
   ```
 
-- Actions are `{ key: issues, kind: gitrepo, capabilities: [read_issue, comment_issue] }`, with optional `label`. Capabilities are `read_issue`, `push_branch`, `refresh_checkout`, `propose_change`, `comment_issue`, `search_issues`, `read_change_request`, `read_repository`, `update_issue_labels`, `react_issue`, `update_issue_body`, `update_issue_title`, `publish_attachments`, `merge_change_request`, `comment_change_request`, `read_issue_artifacts`, and `write_issue_artifacts`. At most 20 groups are accepted; empty capabilities are invalid. API-only actions need no workspace.
+- Actions are `{ key: issues, kind: gitrepo, capabilities: [read_issue, comment_issue] }`, with optional `label`. Capabilities are `read_issue`, `push_branch`, `refresh_checkout`, `propose_change`, `comment_issue`, `search_issues`, `read_change_request`, `read_repository`, `update_issue_labels`, `react_issue`, `update_issue_body`, `update_issue_title`, `publish_attachments`, `merge_change_request`, `approve_change_request`, `comment_change_request`, `read_issue_artifacts`, and `write_issue_artifacts`. At most 20 groups are accepted; empty capabilities are invalid. API-only actions need no workspace.
 - `refresh_checkout` requires the owner to select a bound checkout of the same provider, connection, and stable repository. In a normal task, `repo_refresh_checkout({action})` refreshes the live default branch at the configured depth, or `branch: configured` selects the workspace's explicitly configured branch. For an associated same-repository PR/MR the task opened, pass both `changeRequestNumber` and an absolute `depth` of 1–100 to also fetch its live published head and compare merge bases. Treat `depth_exhausted` as inconclusive, not as unrelated history. Inspect the resulting `origin/*` refs. Refresh preserves local HEAD, branches, staged and dirty work, and the configured depth setting. It does not merge, rebase, push, update a PR/MR, or expose credentials. Do not put it in `deciderActions` or use shell Git credentials as a fallback.
 - `publish_attachments` works on GitHub and GitLab. Its `repo_publish_attachments` tool publishes up to 10 task-local `.svg`/`.png` files (10 MiB each) to the dedicated `design-artifacts` branch using the bound connection (GitHub App installation, or the GitLab token with `api` scope and Developer access; GitLab creates the branch from the default branch because it cannot create orphan branches), then posts one issue comment whose `body` uses immutable commit-addressed links via `{{url:<id>}}` placeholders. Unreferenced PNGs are embedded and SVG originals are linked. On GitHub the App needs Contents and Issues write access and the linked owner's live repository write authority; no personal upload token or writable product checkout is required. Optional `transition: {add, remove}` changes labels only after the comment is confirmed and requires `update_issue_labels` in the same group. Retries with the same inputs reuse committed artifacts and the posted comment. The native publisher alone manages the artifact branch; bot instructions must permit this bounded publication but prohibit manual artifact pushes, product-branch changes, merging the artifact branch, and branch-protection bypasses. Artifact links inherit repository access; private inline preview rendering depends on GitHub. Keep credentials out of bot source.
 - Connectors use a unique `label`, non-empty `tools`, optional `description`, `required`, `resources`, and HTTPS `endpoint`. Resource requirements use `key`, `label`, and `tools`. Obtain endpoint identity and tool names from the developer or trusted server metadata; do not invent a working integration. Local `command`, `args`, and stdio configurations are unsupported. Never embed authentication material in endpoints or source files.
@@ -819,6 +819,33 @@ Capability declarations belong in `bot.yaml`; instructions describing when to
 react or remove a reaction belong in `instructions.md`. Do not put tool-call
 arguments such as `operation` or `reactionId` into the capability list. Adding
 or removing a capability does not automatically upgrade running instances.
+
+### Native GitLab review
+
+Declare `approve_change_request` explicitly on a `gitrepo` action group
+only when GitLab approval and withdrawal are intended. It is a task write,
+not a decider capability, and neither GitHub provider supports it. No
+checkout or MCP connector is required. A checkout, trigger, or other
+capability does not grant it; it does not grant reads or merging.
+
+For native review, separately declare `read_change_request` on the same
+GitLab binding using `repo_read_change_request`. The `details` section's
+`changeRequest` includes `headSha`, `baseSha`, `startSha`, `authorId`, `draft`,
+`state`, `sourceBranch`, `targetBranch`, and `approverIds`. The `files`
+section returns `files`, `complete`, and its own `headSha`, `baseSha`,
+and `startSha`. All three refs must be present and match across the sections,
+and `complete` must be exactly `true`. Withhold approval if the HEAD changed,
+files or patches were omitted or truncated, or the snapshot is otherwise
+incomplete. Do not substitute a webhook SHA, checkout HEAD, or a newly
+fetched SHA that was not reviewed.
+
+To approve, call `repo_approve_change_request({action, changeRequestNumber, headSha})`
+with the merge request IID and exactly the HEAD you reviewed. Use the same
+linked GitLab token identity for the reads and writes; GitLab governs whether
+that identity is eligible to approve. To withdraw its own approval, call
+`repo_unapprove_change_request({action, changeRequestNumber})` on the same
+binding. This is not a reset of approvals and cannot withdraw another
+reviewer's approval. Never fall back to MCP or alternate credentials.
 
 ### Native issue artifacts
 
