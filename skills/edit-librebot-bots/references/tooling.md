@@ -95,9 +95,9 @@ For an ignore/failure reporting an unavailable tool, compare the required read
 with the [decider tool contract](source-format.md#startcontinue-decider-tools).
 For native reads, check the trigger's `deciderActions` as well as the
 top-level declaration, independent action binding, current connection and
-target, and live provider authority. For portable messaging reads, the action
-must be bound to a Slack link or WhatsApp consent with the selected chats;
-the decider discovers `contextChats` through `messaging_describe_policy` before
+target, and live provider authority. For Slack routing, check the Slack
+link and selected read conversations. Only a Slack-bound action exposes
+`messaging_describe_policy` to the decider. Discover `contextChats` before
 passing an exact `chatId` to `messaging_history`, `messaging_search`, or
 `messaging_get_message`. A failed or unavailable discovery/read is an evidence
 gap, not an empty result. Migrate older source before validating
