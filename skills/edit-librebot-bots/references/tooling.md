@@ -54,10 +54,13 @@ An editor schema is useful for completion, but is not a substitute for `validate
 
 The matching source format uses independent keyed `workspace`, `actions`, and
 `triggers` sections. Workspace is flat; root `resources`, provider-specific action
-arrays, nested checkout declarations, and obsolete `kind: messaging` are rejected.
-Actions support `gitrepo`, `whatsapp`, `google_docs`, `google_sheets`,
+arrays, and nested checkout declarations are rejected.
+Actions support `gitrepo`, `messaging`, `whatsapp`, `google_docs`, `google_sheets`,
 `google_calendar`, and `google_drive`, each with its own capability namespace. Triggers support
 `gitrepo`, `whatsapp`, and `cron`; each requires `deciderActions`, even if `[]`.
+Slack message routing uses a `messaging` action with `read_messages` plus a
+supported trigger's `deciderActions` (for example `cron`), not a Slack trigger
+or polling loop.
 Owner bindings and consent grant independent runtime authority; portable
 declarations can limit those choices but do not grant authority or contain
 the selected IDs and policies.
@@ -92,7 +95,12 @@ For an ignore/failure reporting an unavailable tool, compare the required read
 with the [decider tool contract](source-format.md#startcontinue-decider-tools).
 For native reads, check the trigger's `deciderActions` as well as the
 top-level declaration, independent action binding, current connection and
-target, and live provider authority. Migrate older source before validating
+target, and live provider authority. For portable messaging reads, the action
+must be bound to a Slack link or WhatsApp consent with the selected chats;
+the decider discovers `contextChats` through `messaging_describe_policy` before
+passing an exact `chatId` to `messaging_history`, `messaging_search`, or
+`messaging_get_message`. A failed or unavailable discovery/read is an evidence
+gap, not an empty result. Migrate older source before validating
 with matching tooling; `[]` opts out of native actions only.
 For MCP reads, also check the connected server's explicit
 `annotations.readOnlyHint: true`; absent/false metadata excludes the tool even
