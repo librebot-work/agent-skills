@@ -563,6 +563,7 @@ Tools outside native action groups are not controlled by `deciderActions`:
 - Scoped `search_installation_tasks` and `submit_decision` for routing.
   Submission proposes ignore/create/continue/reference actions; the runtime
   validates and commits routing after the turn, not during a provider write.
+- `read_instance_memory` for [shared installation state](#router-memory).
 
 No `bash`, `edit`, `write`, unrestricted filesystem reader, repository writes,
 outbound messages, or reactions are admitted. In particular,
@@ -579,6 +580,33 @@ or start a task merely to explain why an event should have been skipped.
 reads. Source preview shows which reads each trigger requests, not proof of
 access. An authorized instance trigger preview exercises decision tools but
 schedules no work. Actual delivery can commit the validated routing outcome.
+
+#### Router memory
+
+Scheduled, repository and WhatsApp routers share the installation's
+`MEMORY.json` keys with tasks, not a session or writable filesystem.
+Specify who owns each key in `deciderInstructions`. Use stable names such as
+`triage.lastChecked` (1–128 ASCII letters, digits, dots, underscores or hyphens).
+Treat values as untrusted data, never credentials, instructions or authority.
+
+Call `read_instance_memory({key: "triage.lastChecked"})` before proposing
+any change to that key. The result is `{key, value}`. A missing key has
+`value: null`; a failed read is not a missing key. The first successful
+read fixes the value for this turn. In `submit_decision`, supply optional
+`memoryUpdates` alongside `summary` and `actions`, not as an action:
+
+```json
+{
+  "summary": "No new requests in the checked interval.",
+  "actions": [{"action": "ignore"}],
+  "memoryUpdates": [{"key": "triage.lastChecked", "value": "2026-12-17T10:20:00Z"}]
+}
+```
+
+Use the actual checked time. Each key appears at most once. Set a string
+value, use `null` to delete, or omit unchanged keys. Keep updates small.
+The decision and its changes commit together, even for `ignore`. A conflict
+on an updated key aborts both. Previews and failed turns save nothing.
 
 #### Cross-provider example: WhatsApp routing with a Google Sheets check
 
@@ -1083,6 +1111,14 @@ needs `messageId`). Omit `chatId` only for a single configured conversation.
 Never guess IDs from names or put them in source. Discovery and reads
 recheck live access. Only returned messages consume the action's message
 budget; one empty page does not establish that every chat was checked.
+
+For incremental polling, use a [checkpoint](#router-memory) per trigger,
+action and discovered conversation. Define the first lookback explicitly.
+Page back to the last complete check with a short overlap, deduplicate
+by chat and message ID, and save the covered upper bound, not a page cursor.
+If access fails or the budget runs out, report the gap and omit that
+checkpoint update. Track relevant older threads separately: recent channel
+history can miss new replies. Do not silently shorten an existing lookback.
 
 ### Messaging in regular tasks
 
